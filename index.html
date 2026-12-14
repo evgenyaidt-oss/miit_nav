@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>РУТ (МИИТ) · Корпус 3 · ИЭФ</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: #f5f5f5; }
+  h1 { font-size: 18px; text-align: center; }
+  #mapWrap { position: relative; background: #fff; border-radius: 8px; padding: 8px; }
+  svg { width: 100%; height: auto; display: block; }
+  .room { fill: #e8eef5; stroke: #7a9cc6; stroke-width: 2; cursor: pointer; }
+  .room:hover { fill: #cfe0f5; }
+  .room-label { font-size: 13px; fill: #333; pointer-events: none; }
+  .corridor { fill: #fafafa; stroke: #ccc; stroke-width: 1; }
+  .route { fill: none; stroke: #e63946; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .you { fill: #2a9d8f; }
+  select, button { font-size: 16px; padding: 8px; margin: 6px 0; width: 100%; box-sizing: border-box; }
+  button { background: #2a9d8f; color: #fff; border: none; border-radius: 6px; }
+  #qrBox { text-align: center; margin-top: 16px; }
+  #qrBox img, #qrBox canvas { margin: 8px auto; }
+  .hint { font-size: 13px; color: #666; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>РУТ (МИИТ) · Корпус 3 · ЭФ<br>Навигация по этажу</h1>
+
+<div id="mapWrap">
+<svg viewBox="0 0 600 400" id="map">
+  <!-- коридор -->
+  <rect class="corridor" x="40" y="160" width="520" height="80"/>
+
+  <!-- аудитории -->
+  <rect class="room" x="40" y="40" width="140" height="110" data-id="3502" data-x="110" data-y="95"/>
+  <text class="room-label" x="75" y="95">3502</text>
+
+  <rect class="room" x="200" y="40" width="140" height="110" data-id="3503" data-x="270" data-y="95"/>
+  <text class="room-label" x="235" y="95">3503</text>
+
+  <rect class="room" x="360" y="40" width="200" height="110" data-id="3506" data-x="460" data-y="95"/>
+  <text class="room-label" x="425" y="95">3506</text>
+
+  <rect class="room" x="40" y="250" width="140" height="110" data-id="3507" data-x="110" data-y="305"/>
+  <text class="room-label" x="75" y="305">3507</text>
+
+  <rect class="room" x="200" y="250" width="140" height="110" data-id="3515" data-x="270" data-y="305"/>
+  <text class="room-label" x="235" y="305">3515</text>
+
+  <!-- входы -->
+  <circle class="you" cx="40" cy="200" r="10" data-point="entrance_left"/>
+  <circle class="you" cx="560" cy="200" r="10" data-point="entrance_right"/>
+
+  <path id="routePath" class="route" d=""/>
+</svg>
+</div>
+
+<label for="dest">Куда идём?</label>
+<select id="dest">
+  <option value="">— выберите аудиторию —</option>
+  <option value="3502">Аудитория 3502</option>
+  <option value="3503">Аудитория 3503</option>
+  <option value="3506">Аудитория 3506</option>
+  <option value="3507">Аудитория 3507</option>
+  <option value="3515">Аудитория 3515</option>
+</select>
+
+<button onclick="buildRoute()">Показать маршрут</button>
+
+<div id="qrBox">
+  <p class="hint">QR — вход слева:</p>
+  <div id="qrLeft"></div>
+  <p class="hint">QR — вход справа:</p>
+  <div id="qrRight"></div>
+</div>
+
+<script>
+const startPoints = {
+  entrance_left:  { x: 40,  y: 200 },
+  entrance_right: { x: 560, y: 200 }
+};
+let currentStart = 'entrance_left';
+const params = new URLSearchParams(location.search);
+if (params.get('from') && startPoints[params.get('from')]) {
+  currentStart = params.get('from');
+}
+function getRoomCenter(id) {
+  const el = document.querySelector(`[data-id="${id}"]`);
+  return { x: +el.dataset.x, y: +el.dataset.y };
+}
+function buildRoute() {
+  const destId = document.getElementById('dest').value;
+  if (!destId) return;
+  const s = startPoints[currentStart];
+  const e = getRoomCenter(destId);
+  const midX = e.x;
+  const d = `M ${s.x} ${s.y} L ${midX} 200 L ${midX} ${e.y}`;
+  document.getElementById('routePath').setAttribute('d', d);
+}
+const baseUrl = location.origin + location.pathname;
+new QRCode(document.getElementById('qrLeft'), { text: baseUrl + '?from=entrance_left', width: 140, height: 140 });
+new QRCode(document.getElementById('qrRight'), { text: baseUrl + '?from=entrance_right', width: 140, height: 140 });
+</script>
+</body>
+</html>
